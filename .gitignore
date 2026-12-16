@@ -1,0 +1,11 @@
+# Safety net for the whole repository (each challenge folder also has its own .gitignore)
+node_modules/
+.env
+.env.local
+.env.*.local
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
