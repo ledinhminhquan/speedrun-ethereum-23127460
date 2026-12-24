@@ -1,4 +1,4 @@
-# Challenge 1 – Crowdfunding (SpeedRunEthereum): ghi chú vấn đáp
+# Challenge 1 – Crowdfunding (SpeedRunEthereum): ghi chú
 
 ## 1. Đề bài yêu cầu gì
 - Viết contract `CrowdFund.sol` gom ETH từ nhiều người qua hàm `contribute()` và lưu số tiền mỗi người góp.
@@ -12,14 +12,15 @@
   - CP3: `deadline` (+30 giây), hằng `threshold = 1 ether`, lỗi `TooEarly`, hàm `execute()` và `timeLeft()`.
   - CP4: hàm đặc biệt `receive()` gọi `contribute()`.
   - Side quest "It's a trap!": modifier `notCompleted` + lỗi `AlreadyCompleted()` (đã làm).
-  - CP5–7: deploy Sepolia, đưa frontend lên Vercel, verify trên Etherscan (sinh viên tự làm).
+  - CP5–7: deploy Sepolia, đưa frontend lên Vercel, verify trên Etherscan (đã làm, xem mục 9).
 - Không sửa `FundingRecipient.sol` và không đổi phiên bản Solidity `0.8.20` (ảnh hưởng autograder).
 
 ## 2. Biến trạng thái
 - `fundingRecipient`: contract nhận tiền, địa chỉ truyền vào constructor (deploy `FundingRecipient` trước).
 - `balances` (`mapping(address => uint256)`): ai đã góp bao nhiêu wei, dùng để hoàn tiền. Mặc định mọi key = 0.
 - `openToWithdraw` (bool, mặc định `false`): chỉ thành `true` khi gây quỹ thất bại.
-- `deadline = block.timestamp + 30 seconds`: tính **một lần** lúc deploy.
+- `deadline = block.timestamp + 2 hours`: tính **một lần** lúc deploy. Đề gốc để 30 giây cho chạy local;
+  Checkpoint 5 khuyên tăng lên khi đưa lên mạng thử, và 13 test vẫn đạt với 2 giờ.
 - `threshold = 1 ether` là `constant`: compiler nhúng thẳng giá trị vào bytecode, không tốn ô storage.
 
 ## 3. Các hàm (mỗi hàm vài dòng)
@@ -90,13 +91,12 @@ yarn test --grep "Checkpoint3"   # chạy riêng từng checkpoint: Checkpoint1 
   `hardhat_setStorageAt` để bật `openToWithdraw` vì ở CP2 chưa có `execute()`.
 
 ## 8. Chạy giao diện local (tùy chọn)
-- 3 terminal: `yarn chain` → `yarn deploy` → `yarn start`, mở http://localhost:3000
+- Đổi `targetNetworks` trong `packages/nextjs/scaffold.config.ts` thành `[chains.hardhat]` (repo đang để Sepolia), rồi mở 3 terminal:
+  `yarn chain` → `yarn deploy` → `yarn start`, mở http://localhost:3000
   (tab **Crowdfund**: thời gian còn lại, số đã góp, nút Execute/Withdraw/Contribute 0.5 ETH; tab **Contributions**: danh sách event).
-- `yarn deploy --reset` để deploy lại từ đầu (đặt lại đồng hồ 30 giây).
+- `yarn deploy --reset` để deploy lại từ đầu (đặt lại đồng hồ 2 giờ).
 
-## 9. Deploy và nộp bài (sinh viên tự làm)
-- Tùy chọn (README CP5): trước khi deploy Sepolia đổi `30 seconds` thành `2 hours` để có thời gian thử trên mạng thật
-  (đã thử: 13 test vẫn pass với `2 hours`).
+## 9. Deploy và nộp bài
 - `yarn generate` → nạp Sepolia ETH → `yarn deploy --network sepolia` (deploy `FundingRecipient` rồi `CrowdFund`).
 - `packages/nextjs/scaffold.config.ts`: `targetNetworks: [chains.sepolia]` → `yarn vercel`.
 - `yarn verify --network sepolia`, rồi nộp **URL Etherscan (Sepolia) của contract `CrowdFund`** trên speedrunethereum.com.

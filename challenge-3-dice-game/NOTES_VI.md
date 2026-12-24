@@ -1,4 +1,4 @@
-# Challenge 3 - Dice Game: ghi chú để bảo vệ bài
+# Challenge 3 - Dice Game: ghi chú
 
 Sinh viên: Lê Đình Minh Quân - 23127460 - môn Blockchain và ứng dụng (HCMUS)
 
@@ -7,8 +7,9 @@ Sinh viên: Lê Đình Minh Quân - 23127460 - môn Blockchain và ứng dụng 
 - `DiceGame.sol` (KHÔNG được sửa) là trò tung xúc xắc. Mỗi lần gọi `rollTheDice()` phải gửi >= 0.002 ETH.
   Kết quả `roll` là số 0..15 (giao diện hiển thị hệ hex 0..F, A..F = 10..15). Nếu `roll` là 0, 1, 2, 3, 4 hoặc 5
   thì người gọi thắng toàn bộ `prize`.
-- Prize ban đầu = 10% số dư của DiceGame (deploy nạp 0.05 ETH nên prize = 0.005 ETH). Mỗi lần tung, 40% tiền cược
-  cộng vào prize, 60% ở lại hợp đồng. Khi có người thắng, prize đặt lại = 10% số dư mới.
+- README của đề nói prize ban đầu là 10% số dư của DiceGame, nhưng script nạp ETH sau khi deploy nên prize bắt đầu
+  từ 0. Mỗi lần tung, 40% tiền cược (0.0008 ETH với mức cược 0.002 ETH) cộng vào prize, 60% ở lại hợp đồng.
+  Khi có người thắng, prize đặt lại = 10% số dư mới.
 - Nhiệm vụ: viết hợp đồng tấn công `RiggedRoll.sol` biết trước kết quả và chỉ tung khi chắc chắn thắng,
   sau đó cho owner rút tiền thắng về ví.
 
@@ -19,7 +20,7 @@ Sinh viên: Lê Đình Minh Quân - 23127460 - môn Blockchain và ứng dụng 
 | 2 | `receive()`, lỗi `NotEnoughETH`, `NotWinningRoll`, hàm `riggedRoll()`, bỏ comment deploy script | xong |
 | 3 | Lỗi `InsufficientBalance`, hàm `withdraw()` có `onlyOwner`, owner = ví dùng trên frontend | xong |
 | Side quest | Bỏ comment nút "Rigged Roll!" trong `packages/nextjs/app/dice/page.tsx` | xong |
-| 4-6 | Deploy Sepolia, Vercel, verify Etherscan, nộp bài | tự làm sau |
+| 4-6 | Deploy Sepolia, Vercel, verify Etherscan, nộp bài | xong |
 
 ## 2. DiceGame sinh "số ngẫu nhiên" như thế nào?
 
@@ -60,14 +61,15 @@ Custom error rẻ gas hơn chuỗi `require` và mang theo tham số (số tiề
 
 ## 4. Deploy script
 
-- `00_deploy_diceGame.ts` (giữ nguyên): deploy DiceGame rồi nạp 0.05 ETH.
+- `00_deploy_diceGame.ts` (sửa nhẹ): deploy DiceGame rồi nạp ETH theo biến `DICE_GAME_FUNDING` (mặc định 0.05,
+  bản Sepolia dùng 0.005), chỉ nạp khi game chưa có tiền.
 - `01_deploy_riggedRoll.ts` (đã sửa): deploy RiggedRoll với địa chỉ DiceGame, sau đó đặt owner:
   - owner = biến môi trường `OWNER_ADDRESS` nếu có (ghi `OWNER_ADDRESS=0x...` vào `packages/hardhat/.env`,
-    là địa chỉ ví bạn dùng trên frontend để gọi `withdraw`);
+    là địa chỉ ví dùng trên frontend để gọi `withdraw`);
   - nếu không đặt `OWNER_ADDRESS` thì deployer vẫn là owner.
   - Script đọc `owner()` hiện tại, chỉ gọi `transferOwnership` khi khác, nên chạy lại `yarn deploy` không bị lỗi.
 
-## 5. Ý tưởng bảo mật chính (quan trọng nhất khi bảo vệ)
+## 5. Ý tưởng bảo mật chính
 
 - Blockchain là hệ thống tất định: mọi node phải tính ra cùng kết quả, nên "ngẫu nhiên" lấy từ `blockhash`,
   `block.timestamp`, `block.prevrandao`, `nonce`... đều đoán trước được bởi hợp đồng khác gọi trong cùng giao dịch,
@@ -93,11 +95,12 @@ Test tự deploy DiceGame và RiggedRoll trên mạng Hardhat nội bộ, cho de
 cho roll <= 5 (hoặc > 5), rồi kiểm tra RiggedRoll có gọi `rollTheDice` (phát event `Roll`, `Winner`) hoặc revert
 đúng lỗi. Checkpoint 3 kiểm tra rút tiền thành công và lỗi `InsufficientBalance` khi rút quá số dư.
 
-Chạy giao diện local: terminal 1 `yarn chain`, terminal 2 `yarn deploy`, terminal 3 `yarn start`,
+Chạy giao diện local: đổi `targetNetworks` trong `packages/nextjs/scaffold.config.ts` thành `[chains.hardhat]` (repo đang để Sepolia), rồi
+terminal 1 `yarn chain`, terminal 2 `yarn deploy`, terminal 3 `yarn start`,
 mở http://localhost:3000/dice. Nạp ETH cho RiggedRoll bằng nút Faucet (gửi tới địa chỉ RiggedRoll), bấm
-"Rigged Roll!", rồi vào Debug Contracts gọi `withdraw(<ví của bạn>, <số wei>)` bằng ví owner.
+"Rigged Roll!", rồi vào Debug Contracts gọi `withdraw(<ví nhận>, <số wei>)` bằng ví owner.
 
-## 7. Nộp bài (tự làm)
+## 7. Nộp bài
 
 1. `yarn generate` tạo ví deployer, nạp Sepolia ETH; đặt `OWNER_ADDRESS=<ví frontend>` trong `packages/hardhat/.env`.
 2. `yarn deploy --network sepolia`, rồi `yarn verify --network sepolia`.

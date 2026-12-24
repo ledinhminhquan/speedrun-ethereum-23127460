@@ -1,4 +1,4 @@
-# Ghi chú vấn đáp: Challenge 5 - Oracles (SpeedRunEthereum)
+# Challenge 5 - Oracles (SpeedRunEthereum): ghi chú
 
 ## 1. Challenge yêu cầu gì?
 
@@ -25,6 +25,8 @@ rồi nộp link Sepolia Etherscan của contract **OptimisticOracle**.
 - `getActiveOracleNodes()`: giống trên nhưng trả về địa chỉ các oracle còn mới.
 - Vì sao dùng **trung vị** thay vì trung bình? Một nguồn báo giá cực đoan không kéo lệch được trung vị.
 - Điểm yếu: phải tin owner và từng nhà cung cấp dữ liệu (tập trung, có thể thông đồng).
+- Mã mẫu của đề để dòng kiểm tra trong `onlyOwner` ở dạng chú thích cho dễ thử, nên bản đã deploy cho ai cũng
+  thêm/xóa oracle được; dùng thật thì phải bật lại.
 
 ## 3. StakingOracle (Checkpoint 2)
 
@@ -48,8 +50,9 @@ Thời gian chia thành **bucket** 24 block: `getCurrentBucketNumber() = block.n
   khi **> 1000 bps (10%)**, lệch đúng 10% vẫn hợp lệ.
 - `getOutlierNodes(b)`: các node lệch > 10% trong bucket `b` (bỏ qua node đã bị slash), mảng đúng kích thước.
 - `slashNode(node, b, reportIndex, nodeIndex)`: ai cũng gọi được. Kiểm tra: node active, bucket đã qua,
-  median đã ghi, chưa bị slash, hai chỉ số khớp địa chỉ, giá lệch > 10%. Trừ tối đa 100 ORA, người slash
-  nhận 10% số bị trừ, stake về 0 thì xóa node. Chỉ số được tìm off-chain nên on-chain không cần vòng lặp.
+  median đã ghi, chưa bị slash, `reportIndex` khớp địa chỉ, giá lệch > 10%. Trừ tối đa 100 ORA, người slash
+  nhận 10% số bị trừ, stake về 0 thì xóa node (lúc đó `nodeIndex` mới được kiểm tra). Chỉ số được tìm off-chain
+  nên on-chain không cần vòng lặp.
 - `exitNode(index)`: phải chờ `WAITING_PERIOD = 2` bucket sau lần báo cuối (để còn kịp bị slash nếu báo
   sai); tính effective stake **trước** khi xóa node (node đã xóa có effective stake = 0), rồi trả token.
 - `_removeNode`: swap-and-pop trên `nodeAddresses` và đặt `active = false`.
@@ -79,12 +82,12 @@ Dòng tiền khi có tranh chấp: contract giữ R + 2R + 2R = 5R, trả winner
 
 1. **Không tin một nguồn duy nhất**: whitelist dùng trung vị và loại dữ liệu cũ hơn 24 giây.
 2. **Khuyến khích kinh tế**: báo sai bị slash, lười bị phạt, người phát hiện được thưởng; muốn thao túng
-   giá phải nắm đa số stake và chịu rủi ro mất stake.
+   giá phải nắm đa số node báo giá trong bucket (mỗi node một phiếu, stake ít nhất 100 ORA) và chịu rủi ro mất stake.
 3. **Optimistic**: bond = 2 x reward nên nói dối lỗ nhiều hơn được; ai biết sự thật đều có động lực dispute.
 4. **Checks-Effects-Interactions**: đặt `claimed` / `claimedReportCount` trước khi chuyển ETH/token, chống
    reentrancy và nhận thưởng 2 lần; luôn kiểm tra kết quả `call`/`transfer` (`TransferFailed`).
 5. **Khoảng chờ** (waiting period, dispute window) để kịp phát hiện và trừng phạt hành vi sai.
-6. Điểm yếu còn lại: owner của whitelist; decider là mắt xích yếu nhất (contract `Decider` mẫu cho phép
+6. Điểm yếu còn lại: owner của whitelist (và `onlyOwner` đang tắt); decider là mắt xích yếu nhất (contract `Decider` mẫu cho phép
    bất kỳ ai gọi `settleDispute`, chỉ để demo).
 
 Khác biệt nhỏ so với lời giải mẫu trong README (đều để code rõ ràng, an toàn hơn):
@@ -104,7 +107,7 @@ yarn test --grep "Checkpoint4"   # Optimistic (tương tự Checkpoint5, Checkpo
 
 Test chạy trên mạng Hardhat trong tiến trình, không cần `yarn chain`.
 
-## 7. Deploy và nộp bài (tự làm)
+## 7. Deploy và nộp bài
 
 1. `yarn generate` (hoặc `yarn account:import`), nạp Sepolia ETH cho deployer, kiểm tra bằng `yarn account`.
 2. `yarn deploy --network sepolia`: deploy WhitelistOracle, ORA, StakingOracle, OptimisticOracle, Decider.

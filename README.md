@@ -15,7 +15,7 @@ Repo này chứa lời giải của 6 challenge đầu tiên trên [speedrunethe
 | 5 | Oracles | [`challenge-5-oracles`](challenge-5-oracles) | `OptimisticOracle` | [sre-5-oracles-23127460.vercel.app](https://sre-5-oracles-23127460.vercel.app) | [`0xe9ae…1613`](https://sepolia.etherscan.io/address/0xe9aeccd18c8e09f8499d9c15ce3ca3822bf51613#code) |
 
 - Hồ sơ trên Speedrun Ethereum: <https://speedrunethereum.com/builders/0x5B184A8aAF2f3e661B67259653c25071C1e91c9f>
-- Mạng: Sepolia (chain id 11155111). Ví deploy: `0x0CA4FA8a2E845f949158baE5be5D6a4fdF089A17`; ví owner trên giao diện (#2, #3, #4): `0x5B184A8aAF2f3e661B67259653c25071C1e91c9f`. Địa chỉ mọi hợp đồng nằm trong `packages/hardhat/deployments/sepolia/` của từng thư mục.
+- Mạng: Sepolia (chain id 11155111). Ví deploy: `0x0CA4FA8a2E845f949158baE5be5D6a4fdF089A17`; ví MetaMask dùng trên giao diện (owner của #2, #3; nhận 10 BAL ở #4): `0x5B184A8aAF2f3e661B67259653c25071C1e91c9f`. Địa chỉ mọi hợp đồng nằm trong `packages/hardhat/deployments/sepolia/` của từng thư mục.
 
 Mỗi thư mục có file `NOTES_VI.md` giải thích hợp đồng, ý tưởng bảo mật chính và cách chạy test.
 
@@ -31,6 +31,8 @@ yarn start      # terminal 3: giao diện tại http://localhost:3000
 yarn test       # chạy bộ test chính thức của challenge (cũng là bộ autograder dùng)
 ```
 
+Giao diện trong repo đang trỏ tới Sepolia. Muốn giao diện đọc chuỗi cục bộ (có ví burner và nút Faucet), đổi `targetNetworks` trong `packages/nextjs/scaffold.config.ts` thành `[chains.hardhat]` trước khi chạy `yarn start`.
+
 ## Kết quả kiểm thử (bộ test chính thức)
 
 | # | Challenge | Số test đạt |
@@ -45,7 +47,7 @@ yarn test       # chạy bộ test chính thức của challenge (cũng là bộ
 ## Ghi chú thiết kế
 
 - **#1 Crowdfunding**: `deadline = block.timestamp + 2 hours` (README khuyên dùng thời gian dài hơn 30 giây khi chạy trên testnet); có thêm modifier `notCompleted` (side quest) để tiền không bị kẹt sau khi đã gửi cho `FundingRecipient`.
-- **#2 Token Vendor**, **#3 Dice Game**, **#4 DEX**: script deploy đọc biến `OWNER_ADDRESS` (địa chỉ ví MetaMask dùng trên giao diện); không đặt thì giữ deployer làm owner.
+- **#2 Token Vendor**, **#3 Dice Game**: script deploy chuyển quyền owner cho địa chỉ trong biến `OWNER_ADDRESS` (ví MetaMask dùng trên giao diện); không đặt thì giữ deployer làm owner. **#4 DEX** không có owner, `OWNER_ADDRESS` chỉ là ví nhận 10 BAL.
 - **#3 Dice Game**: số ETH nạp sẵn cho `DiceGame` lấy từ biến `DICE_GAME_FUNDING` (mặc định 0,05 ETH như README; bản Sepolia dùng 0,005 ETH) và chỉ nạp khi game chưa có tiền, nên chạy lại `yarn deploy` không gửi ETH hai lần.
 - **#4 DEX**: `withdraw()` trả token trước rồi mới trả ETH để chặn reentrancy qua lời gọi gửi ETH; lượng thanh khoản khởi tạo lấy từ biến `DEX_INIT_AMOUNT` (mặc định 5 như README; bản Sepolia dùng 0,01 ETH + 0,01 BAL).
 - **#5 Oracles**: theo README; vài kiểm tra chặt hơn bản tham khảo (giá đã cũ → `NoOraclesAvailable`, `claimRefund` với id không tồn tại → `AssertionNotFound`).

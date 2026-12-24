@@ -1,4 +1,4 @@
-# Challenge 2 – Token Vendor: ghi chú để bảo vệ
+# Challenge 2 – Token Vendor: ghi chú
 
 ## 1. Đề bài yêu cầu gì?
 
@@ -86,7 +86,8 @@ yarn next:check-types
 yarn lint
 ```
 
-Chạy thử local: terminal 1 `yarn chain`, terminal 2 `yarn deploy --reset`, terminal 3 `yarn start`, mở http://localhost:3000.
+Chạy thử local: đổi `targetNetworks` trong `packages/nextjs/scaffold.config.ts` thành `[chains.hardhat]` (repo đang để Sepolia), rồi
+terminal 1 `yarn chain`, terminal 2 `yarn deploy --reset`, terminal 3 `yarn start`, mở http://localhost:3000.
 Muốn ví burner trên web là owner: đặt `OWNER_ADDRESS` = địa chỉ ví đó trong `packages/hardhat/.env` rồi deploy lại.
 Khi nộp bài (README Checkpoint 7): dùng URL Sepolia Etherscan của hợp đồng **Vendor**.
 

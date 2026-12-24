@@ -1,4 +1,4 @@
-# Challenge 4 – ⚖️ Build a DEX: ghi chú để bảo vệ
+# Challenge 4 – ⚖️ Build a DEX: ghi chú
 
 ## 1. Đề bài yêu cầu gì?
 - Viết một sàn phi tập trung (DEX) kiểu **AMM** (Automated Market Maker) giống Uniswap v2 để đổi **ETH ↔ $BAL**
@@ -91,6 +91,7 @@ giá chỉ phụ thuộc **tỉ lệ** hai dự trữ nên pool nhỏ vẫn ho�
 yarn test                        # 12 test chính thức (Checkpoint 2 → 5), tất cả pass
 yarn test --grep "Checkpoint4"   # chạy riêng một checkpoint
 ```
-- Chạy local: `yarn chain` (terminal 1), `yarn deploy` (terminal 2), `yarn start` (terminal 3), mở http://localhost:3000/dex.
+- Chạy local: đổi `targetNetworks` trong `packages/nextjs/scaffold.config.ts` thành `[chains.hardhat]` (repo đang để Sepolia), rồi
+  `yarn chain` (terminal 1), `yarn deploy` (terminal 2), `yarn start` (terminal 3), mở http://localhost:3000/dex.
 - Muốn ví burner trên trình duyệt có BAL: đặt `OWNER_ADDRESS` = địa chỉ ví đó rồi chạy `yarn deploy --reset`.
 - Nhớ `approve` DEX trong khung Balloons trước khi `tokenToETH` hoặc `Deposit`; lịch sử giao dịch xem ở tab Events.
