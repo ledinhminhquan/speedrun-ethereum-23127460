@@ -7,9 +7,6 @@
 
 🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
-
 ⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
 
 - ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
@@ -78,21 +75,6 @@ NFT stands for Non-Fungible Token. Non-fungible means that each token is unique.
 
 ---
 
-## 🤖 AI-Guided Learning Mode (Optional)
-
-Want an interactive tutor that teaches you the concepts as you go? This challenge supports **AI-guided learning mode**!
-
-1. Open this project in an AI coding tool like **Claude Code** or **Cursor**
-2. Run the `/start` command
-3. The AI teaches each concept, then asks questions to check your understanding
-4. Answer correctly and the AI adds the corresponding code to your contract — building it up piece by piece
-5. Say **"hint"** anytime you're stuck, or **`/skip`** to move forward
-6. Your progress is saved — use `/start` to resume anytime
-
-The AI won't just hand you the code — it teaches first, then checks your understanding through questions. As you demonstrate each concept, the contract assembles itself!
-
----
-
 ## Standard Learning Mode
 
 > Start your local network (a blockchain emulator in your computer):
@@ -116,15 +98,6 @@ yarn start
 📱 Open [http://localhost:3000](http://localhost:3000) to see the app.
 
 > _Note: the UI in screenshots may differ slightly from the current version._
-
----
-
-⚠️ We've disabled Cursor auto-suggestions (Tab completions and predictions) via `.vscode/settings.json` to reduce distractions while you code. AI chat and agent features are still enabled, and we've included `AGENTS.md` and `CLAUDE.md` files with project context to help AI assistants understand the codebase.
-
-🔒 Want to disable AI and do everything yourself? (Recommended for deeper learning):
-
-- Cursor: add `*` to a `.cursorignore` file in the root of your project
-- VSCode: set `chat.disableAIFeatures` to `true` in `.vscode/settings.json` file
 
 ---
 
